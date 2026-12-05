@@ -12,8 +12,7 @@ mac-setup/
 
 ## On a fresh Mac
 
-If the repository is private, cloning it already requires GitHub authentication, hence the order:
-Xcode CLT, Homebrew, `gh`, login, then clone.
+In this order: Xcode CLT, Homebrew, `gh`, login, then clone.
 
 ```bash
 xcode-select --install                        # wait for the installer to finish
@@ -31,8 +30,14 @@ gh auth status                                # check
 `user.email` when they are absent from the global config (nothing is overwritten, no default
 value lives in this repository).
 
-Then: fill in `~/.zshrc.local` (template in `zshrc.local.example`), and run
-`~/Code/ai-harness/install.sh` to set up the Claude Code environment.
+Then: fill in `~/.zshrc.local` (template in `zshrc.local.example`). To set up the Claude Code
+environment, clone [ai-harness](https://github.com/charleshsb/ai-harness) and run its installer:
+
+```bash
+gh repo clone charleshsb/ai-harness ~/Code/ai-harness
+~/Code/ai-harness/adapters/claude/install.sh --dry-run
+~/Code/ai-harness/adapters/claude/install.sh
+```
 
 ## Golden rule: secrets
 

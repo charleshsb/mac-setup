@@ -137,4 +137,4 @@ else
   fi
 fi
 
-say "done. Next: fill in ~/.zshrc.local, check with 'gh auth status', then run ai-harness/install.sh"
+say "done. Next: fill in ~/.zshrc.local, check with 'gh auth status', then clone charleshsb/ai-harness and run its adapters/claude/install.sh"
