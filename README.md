@@ -7,7 +7,8 @@ mac-setup/
 ├── zshrc                  generic zsh configuration (oh-my-zsh, rbenv, nvm, postgres, ...)
 ├── zshrc.local.example    template for ~/.zshrc.local (tokens, work aliases): never any values
 ├── Brewfile               command-line tools and applications (casks)
-└── install.sh             Homebrew, brew bundle, nvm and Node, oh-my-zsh, links (--dry-run available)
+├── terminal/              Terminal.app profile (colors, font), one exported .terminal file
+└── install.sh             Homebrew, brew bundle, nvm and Node, oh-my-zsh, links, Terminal profile (--dry-run available)
 ```
 
 ## On a fresh Mac
@@ -38,6 +39,20 @@ gh repo clone charleshsb/ai-harness ~/Code/ai-harness
 ~/Code/ai-harness/adapters/claude/install.sh --dry-run
 ~/Code/ai-harness/adapters/claude/install.sh
 ```
+
+## Terminal profile
+
+`zshrc` only sets the prompt (`ZSH_THEME`). The look of Terminal.app (colors, font, window size)
+is a profile kept in `~/Library/Preferences/com.apple.Terminal.plist`, outside this repository.
+To version it, export it once:
+
+1. Terminal > Settings > Profiles, select your profile.
+2. The `…` menu under the list > Export, save it as `terminal/<Name>.terminal` in this repository.
+3. Commit the file.
+
+`install.sh` then imports it and makes it the default and startup profile (Terminal opens one
+window with it). Export again and commit whenever you change the profile. Keep a single
+`.terminal` file in `terminal/`.
 
 ## Golden rule: secrets
 
