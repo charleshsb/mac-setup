@@ -44,15 +44,17 @@ gh repo clone charleshsb/ai-harness ~/Code/ai-harness
 
 `zshrc` only sets the prompt (`ZSH_THEME`). The look of Terminal.app (colors, font, window size)
 is a profile kept in `~/Library/Preferences/com.apple.Terminal.plist`, outside this repository.
-To version it, export it once:
+It is versioned as `terminal/mac-setup.terminal`. To update it after changing the profile:
 
-1. Terminal > Settings > Profiles, select your profile.
-2. The `…` menu under the list > Export, save it as `terminal/<Name>.terminal` in this repository.
+1. Terminal > Settings > Profiles, select `mac-setup`.
+2. The `…` menu under the list > Export, overwrite `terminal/mac-setup.terminal`.
 3. Commit the file.
 
-`install.sh` then imports it and makes it the default and startup profile (Terminal opens one
-window with it). Export again and commit whenever you change the profile. Keep a single
-`.terminal` file in `terminal/`.
+Keep a name macOS does not ship: with a built-in one (`Pro`, `Basic`, ...), `install.sh` would find
+the stock profile on a fresh Mac and take it for this one.
+
+`install.sh` imports it and makes it the default and startup profile (Terminal opens one
+window with it). Keep a single `.terminal` file in `terminal/`.
 
 ## Golden rule: secrets
 
