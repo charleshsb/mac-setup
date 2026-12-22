@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Set up a fresh Mac: Homebrew, the Brewfile, nvm and Node, oh-my-zsh and the shell configuration.
+# Set up a fresh Mac: Homebrew, the Brewfile, nvm and Node, oh-my-zsh, the shell configuration
+# and the Terminal profile.
 #
 #   ./install.sh            do everything
 #   ./install.sh --dry-run  print what would change, change nothing
@@ -15,7 +16,7 @@ dry_run=0
 case "${1:-}" in
   "") ;;
   --dry-run) dry_run=1 ;;
-  -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "install: unknown option '$1'" >&2; exit 2 ;;
 esac
 
@@ -134,6 +135,45 @@ else
   if [ "$dry_run" -eq 0 ]; then
     cp "$root/zshrc.local.example" "$local_file"
     chmod 600 "$local_file"
+  fi
+fi
+
+# Terminal.app profile (colors, font, window size): the one .terminal file in terminal/,
+# exported from Terminal > Settings > Profiles. Imported, then set as default and startup profile.
+profile_file=""
+for f in "$root"/terminal/*.terminal; do
+  [ -e "$f" ] || continue
+  if [ -n "$profile_file" ]; then
+    echo "install: several profiles in terminal/, using $(basename "$profile_file")" >&2
+    break
+  fi
+  profile_file="$f"
+done
+if [ -z "$profile_file" ]; then
+  say "skip    no Terminal profile in terminal/ (export one: see README)"
+else
+  profile_name="$(/usr/libexec/PlistBuddy -c 'Print :name' "$profile_file")"
+  if [ "$(defaults read com.apple.Terminal 'Default Window Settings' 2>/dev/null || true)" = "$profile_name" ] \
+    && defaults export com.apple.Terminal - \
+      | plutil -extract "Window Settings.$profile_name" xml1 -o /dev/null - 2>/dev/null; then
+    say "ok      Terminal profile '$profile_name' already the default"
+  else
+    say "import  Terminal profile '$profile_name', set as default and startup profile"
+    if [ "$dry_run" -eq 0 ]; then
+      open "$profile_file"  # imports the profile; Terminal opens one window with it
+      for _ in $(seq 20); do
+        osascript -e "tell application \"Terminal\" to exists settings set \"$profile_name\"" \
+          2>/dev/null | grep -q true && break
+        sleep 0.5
+      done
+      # Through Terminal itself, not `defaults write`: a running Terminal rewrites its
+      # preferences on quit and would drop a change made behind its back.
+      osascript -e "tell application \"Terminal\"
+        set default settings to settings set \"$profile_name\"
+        set startup settings to settings set \"$profile_name\"
+      end tell" >/dev/null \
+        || echo "install: could not set '$profile_name' as default: Terminal > Settings > Profiles > Default" >&2
+    fi
   fi
 fi
 
